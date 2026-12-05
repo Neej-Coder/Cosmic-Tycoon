@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Tycoon - Galactic Mining & Financial Empire</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RETRO-FUTURISTIC SCI-FI THEME
+           ========================================================================== */
+        :root {
+            --bg-void: #04040a;
+            --bg-panel: rgba(11, 12, 26, 0.92);
+            --bg-card: rgba(18, 20, 42, 0.75);
+            --neon-purple: #b026ff;
+            --neon-purple-dim: rgba(176, 38, 255, 0.25);
+            --cyber-cyan: #00f3ff;
+            --cyber-cyan-dim: rgba(0, 243, 255, 0.2);
+            --neon-green: #00ff88;
+            --warn-yellow: #ffcc00;
+            --danger-red: #ff2a55;
+            --text-main: #e6e8ff;
+            --text-muted: #8a90b8;
+            --border-radius: 10px;
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(176, 38, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 243, 255, 0.08) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+
+        /* Critical Hostile Takeover Screen Edge Flash */
+        body.critical-danger {
+            animation: dangerPulse 1.2s infinite alternate;
+        }
+
+        @keyframes dangerPulse {
+            0% { box-shadow: inset 0 0 25px rgba(255, 42, 85, 0.4); }
+            100% { box-shadow: inset 0 0 70px rgba(255, 42, 85, 0.9); }
+        }
+
+        /* ==========================================================================
+           HEADER & SCROLLING MARKET NEWS TICKER
+           ========================================================================== */
+        header {
+            background: var(--bg-panel);
+            border-bottom: 2px solid var(--neon-purple);
+            padding: 10px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--cyber-cyan);
+            text-shadow: 0 0 12px var(--cyber-cyan);
+        }
+
+        .ticker-wrap {
+            flex: 1;
+            min-width: 280px;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--cyber-cyan-dim);
+            border-radius: 6px;
+            padding: 6px 12px;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .ticker-content {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--neon-green);
+            animation: tickerScroll 22s linear infinite;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ==========================================================================
+           MAIN 3-COLUMN DASHBOARD LAYOUT
+           ========================================================================== */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr 1.15fr;
+            gap: 16px;
+            padding: 16px;
+            flex: 1;
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--neon-purple);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 0 25px rgba(176, 38, 255, 0.15);
+            backdrop-filter: blur(8px);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--neon-purple-dim);
+            padding-bottom: 8px;
+        }
+
+        .panel-header h2 {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            color: var(--cyber-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ==========================================================================
+           LEFT PANEL: OPERATIONS & ASSETS
+           ========================================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 3px solid var(--cyber-cyan);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .stat-card.full-width {
+            grid-column: span 2;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 4px;
+            color: var(--text-main);
+        }
+
+        .text-green { color: var(--neon-green); }
+        .text-cyan { color: var(--cyber-cyan); }
+        .text-purple { color: var(--neon-purple); }
+        .text-yellow { color: var(--warn-yellow); }
+        .text-red { color: var(--danger-red); }
+
+        .cargo-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 4px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .cargo-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-purple), var(--cyber-cyan));
+            transition: width 0.25s ease;
+        }
+
+        .shop-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .shop-item {
+            background: var(--bg-card);
+            border: 1px solid var(--neon-purple-dim);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .shop-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .shop-item-title {
+            font-weight: bold;
+            color: var(--cyber-cyan);
+            font-size: 0.95rem;
+        }
+
+        .shop-item-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        /* ==========================================================================
+           BUTTONS
+           ========================================================================== */
+        .btn {
+            font-family: var(--font-mono);
+            font-weight: bold;
+            font-size: 0.85rem;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--cyber-cyan);
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--cyber-cyan);
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--cyber-cyan);
+            color: var(--bg-void);
+            box-shadow: 0 0 15px var(--cyber-cyan);
+            transform: translateY(-1px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #555;
+            color: #777;
+            background: transparent;
+        }
+
+        .btn-sell {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.12);
+            width: 100%;
+            padding: 12px;
+            font-size: 0.95rem;
+        }
+
+        .btn-sell:hover:not(:disabled) {
+            background: var(--neon-green);
+            color: var(--bg-void);
+            box-shadow: 0 0 18px var(--neon-green);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+        }
+
+        .btn-danger {
+            border-color: var(--danger-red);
+            color: var(--danger-red);
+            background: rgba(255, 42, 85, 0.1);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger-red);
+            color: #fff;
+            box-shadow: 0 0 12px var(--danger-red);
+        }
+
+        /* ==========================================================================
+           CENTER PANEL: ACTIVE MINING BRIDGE
+           ========================================================================== */
+        .center-panel {
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+        }
+
+        #asteroidCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            border: 1px solid var(--cyber-cyan-dim);
+            background: radial-gradient(circle at center, #11142b 0%, #05050c 100%);
+            cursor: crosshair;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9), 0 0 20px rgba(0, 243, 255, 0.15);
+        }
+
+        .bridge-footer {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        /* ==========================================================================
+           RIGHT PANEL: FINANCIAL MARKETS & TAKEOVER MONITOR
+           ========================================================================== */
+        .commodity-box {
+            background: var(--bg-card);
+            border: 1px solid var(--neon-green);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .commodity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sparkline-canvas {
+            width: 100%;
+            height: 45px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stock-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stock-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stock-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stock-name {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .stock-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Takeover Risk Monitor */
+        .takeover-monitor {
+            background: rgba(20, 8, 15, 0.85);
+            border: 2px solid var(--neon-purple);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: auto;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .takeover-monitor.warn {
+            border-color: var(--warn-yellow);
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.3);
+        }
+
+        .takeover-monitor.critical {
+            border-color: var(--danger-red);
+            box-shadow: 0 0 20px rgba(255, 42, 85, 0.6);
+            animation: monitorBlink 0.8s infinite alternate;
+        }
+
+        @keyframes monitorBlink {
+            from { background: rgba(40, 5, 15, 0.9); }
+            to { background: rgba(90, 10, 25, 0.95); }
+        }
+
+        .risk-meter-bar {
+            width: 100%;
+            height: 16px;
+            background: #080810;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .risk-meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--warn-yellow), var(--danger-red));
+            transition: width 0.3s ease;
+        }
+
+        /* ==========================================================================
+           GAME OVER OVERLAY MODAL
+           ========================================================================== */
+        #gameOverOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 4, 12, 0.88);
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .gameover-box {
+            max-width: 620px;
+            background: #0d0d1d;
+            border: 2px solid var(--danger-red);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 0 50px rgba(255, 42, 85, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .gameover-title {
+            font-family: var(--font-mono);
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--danger-red);
+            text-shadow: 0 0 15px var(--danger-red);
+            line-height: 1.3;
+        }
+
+        .gameover-reason {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .btn-restart {
+            border-color: var(--cyber-cyan);
+            color: var(--cyber-cyan);
+            font-size: 1.1rem;
+            padding: 14px 24px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP HEADER & LIVE TICKER -->
+    <header>
+        <div class="brand">
+            <span>◈ COSMIC TYCOON</span>
+        </div>
+        <div class="ticker-wrap">
+            <div class="ticker-content" id="newsTicker">
+                GALACTIC EXCHANGE ONLINE • ASTEROID BELT SECTOR 7G OPEN FOR EXTRACTION • WATCH FUEL & CREW UPKEEP COSTS...
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN DASHBOARD -->
+    <main class="dashboard">
+
+        <!-- ======================================================================
+             LEFT PANEL: OPERATIONS & ASSETS
+             ====================================================================== -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Operations & Assets</h2>
+                <span class="stat-label" id="netWorthLabel">Net Worth: $1,000</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Credits Wallet</div>
+                    <div class="stat-value text-green" id="uiCredits">$1,000</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Op. Expenses / 3s</div>
+                    <div class="stat-value text-red" id="uiExpenses">-$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Starships</div>
+                    <div class="stat-value text-cyan" id="uiShips">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Crew Members</div>
+                    <div class="stat-value text-purple" id="uiCrew">0</div>
+                </div>
+                <div class="stat-card full-width">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                        <span class="stat-label">Mineral Cargo Hold</span>
+                        <span class="stat-label" id="uiAutoRate">+0 Minerals / 3s</span>
+                    </div>
+                    <div class="stat-value" id="uiCargo">0 / 500</div>
+                    <div class="cargo-bar-container">
+                        <div class="cargo-bar-fill" id="uiCargoBar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-header" style="margin-top: 4px;">
+                <h2>Fleet & Personnel Shipyard</h2>
+            </div>
+
+            <div class="shop-list">
+                <div class="shop-item">
+                    <div class="shop-item-top">
+                        <span class="shop-item-title">🚀 Automated Mining Starship</span>
+                        <span class="stat-value text-cyan" style="font-size: 1rem;">$500</span>
+                    </div>
+                    <p class="shop-item-desc">
+                        Extracts <strong>+2 Minerals</strong> every 3s. Expands Cargo Hold by <strong>+100</strong>. Fuel upkeep: <strong>$15 / 3s</strong>.
+                    </p>
+                    <button class="btn" id="btnBuyShip">Commission Starship ($500)</button>
+                </div>
+
+                <div class="shop-item">
+                    <div class="shop-item-top">
+                        <span class="shop-item-title">👩‍🚀 Orbital Crew Member</span>
+                        <span class="stat-value text-purple" style="font-size: 1rem;">$300</span>
+                    </div>
+                    <p class="shop-item-desc">
+                        Optimizes drills for <strong>+1 Mineral</strong> every 3s. Recurring salary: <strong>$10 / 3s</strong>.
+                    </p>
+                    <button class="btn" id="btnBuyCrew">Hire Crew Member ($300)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             CENTER PANEL: ACTIVE MINING BRIDGE
+             ====================================================================== -->
+        <section class="panel center-panel">
+            <div class="panel-header" style="width: 100%;">
+                <h2>Active Mining Bridge</h2>
+                <span class="stat-label text-cyan">LASER: ONLINE</span>
+            </div>
+
+            <div class="canvas-wrapper" id="canvasContainer">
+                <canvas id="asteroidCanvas"></canvas>
+            </div>
+
+            <div class="bridge-footer">
+                <span id="bridgePrompt" class="text-cyan">CLICK ASTEROID TO FIRE MINING LASER</span>
+                <span id="nextTickTimer" class="text-muted">AUTO-CYCLE: 3.0s</span>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             RIGHT PANEL: FINANCIAL MARKETS & TAKEOVER MONITOR
+             ====================================================================== -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Commodity Exchange</h2>
+                <span class="stat-label" id="marketCycleLabel">TICK: 4.0s</span>
+            </div>
+
+            <div class="commodity-box">
+                <div class="commodity-header">
+                    <div>
+                        <div class="stat-label">Galactic Mineral Spot Price</div>
+                        <div class="stat-value text-green" id="uiMineralPrice">$25 / unit</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="stat-label">Cargo Value</div>
+                        <div class="stat-value text-cyan" id="uiCargoValue">$0</div>
+                    </div>
+                </div>
+                <canvas id="mineralChart" class="sparkline-canvas"></canvas>
+                <button class="btn btn-sell" id="btnSellMinerals">SELL ALL MINERALS ($0)</button>
+            </div>
+
+            <div class="panel-header" style="margin-top: 2px;">
+                <h2>Corporate Share Market</h2>
+                <span class="stat-label">10% BLOCKS</span>
+            </div>
+
+            <div class="stock-list" id="stockListContainer">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- TAKEOVER RISK MONITOR -->
+            <div class="takeover-monitor" id="takeoverMonitorBox">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="stat-label" style="color: #fff; font-weight: bold;">⚠ HOSTILE TAKEOVER RISK</span>
+                    <span class="stat-value text-red" id="uiRivalOwnership" style="font-size: 1.1rem;">0%</span>
+                </div>
+                <div class="risk-meter-bar">
+                    <div class="risk-meter-fill" id="uiRiskBar"></div>
+                </div>
+                <div class="stat-label" id="uiTakeoverStatus" style="margin-top: 6px; font-size: 0.72rem;">
+                    Corporate autonomy secure. Keep Credits above $0.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================================================
+         GAME OVER OVERLAY
+         ========================================================================== -->
+    <div id="gameOverOverlay">
+        <div class="gameover-box">
+            <div class="gameover-title">
+                CORPORATE BANKRUPTCY: RECONDITIONAL TAKEOVER COMPLETE. GAME OVER.
+            </div>
+            <p class="gameover-reason" id="gameOverReason">
+                Rival conglomerates absorbed 100% of your corporate equity following insolvency.
+            </p>
+            <div class="stat-card">
+                <div class="stat-label">Final Financial Standing</div>
+                <div class="stat-value text-red" id="gameOverStats">Credits: $0 | Rival Ownership: 100%</div>
+            </div>
+            <button class="btn btn-restart" id="btnRestartEmpire">Restart Empire</button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         GAME ENGINE & FINANCIAL SIMULATION LOGIC
+         ========================================================================== -->
+    <script>
+        (() => {
+            'use strict';
+
+            // ------------------------------------------------------------------
+            // 1. CORE GAME STATE
+            // ------------------------------------------------------------------
+            const INITIAL_STATE = () => ({
+                credits: 1000,
+                minerals: 0,
+                baseCargoCapacity: 500,
+                starships: 0,
+                crew: 0,
+                mineralPrice: 25,
+                mineralHistory: [18, 22, 19, 28, 35, 24, 25],
+                playerSharesOwnedByRivals: 0,
+                isGameOver: false,
+                rivals: [
+                    { id: 'aegis', name: 'Aegis Belt', price: 60, ownedPct: 0, lastChange: 0, crashed: false },
+                    { id: 'solaris', name: 'Solaris Fusion', price: 140, ownedPct: 0, lastChange: 0, crashed: false },
+                    { id: 'hyperion', name: 'Hyperion Core', price: 95, ownedPct: 0, lastChange: 0, crashed: false }
+                ]
+            });
+
+            let state = INITIAL_STATE();
+
+            // Timers & Animation State
+            let automationInterval = null;
+            let marketInterval = null;
+            let buyoutInterval = null;
+            let animFrameId = null;
+
+            let autoCountdown = 3.0;
+            let marketCountdown = 4.0;
+            let lastFrameTime = performance.now();
+
+            // Canvas Visual Entities
+            const canvas = document.getElementById('asteroidCanvas');
+            const ctx = canvas.getContext('2d');
+            const chartCanvas = document.getElementById('mineralChart');
+            const chartCtx = chartCanvas.getContext('2d');
+
+            let asteroidRotation = 0;
+            let asteroidHitFlash = 0;
+            let asteroidVertices = [];
+            let craters = [];
+            let stars = [];
+            let laserBeams = [];
+            let particles = [];
+            let floatingTexts = [];
+            let orbitingShipsAngle = 0;
+
+            // ------------------------------------------------------------------
+            // 2. PROCEDURAL ASTEROID & STARFIELD GENERATION
+            // ------------------------------------------------------------------
+            function initAsteroidGeometry() {
+                asteroidVertices = [];
+                const numPoints = 18;
+                for (let i = 0; i < numPoints; i++) {
+                    const angle = (i / numPoints) * Math.PI * 2;
+                    const variance = 0.84 + Math.random() * 0.28;
+                    asteroidVertices.push({ angle, variance });
+                }
+
+                craters = [
+                    { x: -0.25, y: -0.2, r: 0.16 },
+                    { x: 0.3, y: 0.15, r: 0.21 },
+                    { x: -0.1, y: 0.35, r: 0.12 },
+                    { x: 0.15, y: -0.32, r: 0.11 },
+                    { x: -0.38, y: 0.1, r: 0.09 }
+                ];
+
+                stars = [];
+                for (let i = 0; i < 65; i++) {
+                    stars.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        size: Math.random() * 1.8 + 0.5,
+                        alpha: Math.random() * 0.8 + 0.2
+                    });
+                }
+            }
+
+            // Responsive Canvas Resizing
+            function resizeCanvases() {
+                const wrapper = document.getElementById('canvasContainer');
+                if (wrapper) {
+                    const size = wrapper.clientWidth;
+                    canvas.width = size;
+                    canvas.height = size;
+                }
+                if (chartCanvas) {
+                    chartCanvas.width = chartCanvas.clientWidth || 260;
+                    chartCanvas.height = chartCanvas.clientHeight || 45;
+                    drawMineralSparkline();
+                }
+            }
+
+            window.addEventListener('resize', resizeCanvases);
+
+            // ------------------------------------------------------------------
+            // 3. HELPER CALCULATIONS
+            // ------------------------------------------------------------------
+            function getMaxCargo() {
+                return state.baseCargoCapacity + (state.starships * 100);
+            }
+
+            function getOperationalExpenses() {
+                // Starships cost $15 fuel/3s; Crew cost $10 salary/3s
+                return (state.starships * 15) + (state.crew * 10);
+            }
+
+            function getAutoProduction() {
+                return (state.starships * 2) + state.crew;
+            }
+
+            function getNetWorth() {
+                let portfolioValue = 0;
+                state.rivals.forEach(r => {
+                    // Each 10% block equals 10 shares
+                    portfolioValue += (r.ownedPct / 10) * (r.price * 10);
+                });
+                return state.credits + (state.minerals * state.mineralPrice) + portfolioValue;
+            }
+
+            function setTickerMessage(msg) {
+                const el = document.getElementById('newsTicker');
+                if (el) el.textContent = msg;
+            }
+
+            // ------------------------------------------------------------------
+            // 4. MANUAL EXTRACTION (CANVAS CLICK / TOUCH)
+            // ------------------------------------------------------------------
+            function handleMineAction(clientX, clientY) {
+                if (state.isGameOver) return;
+
+                const rect = canvas.getBoundingClientRect();
+                const clickX = (clientX - rect.left) * (canvas.width / rect.width);
+                const clickY = (clientY - rect.top) * (canvas.height / rect.height);
+
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+                const dist = Math.hypot(clickX - cx, clickY - cy);
+                const asteroidRadius = canvas.width * 0.24;
+
+                // Allow clicking anywhere near/on the asteroid
+                const targetX = dist <= asteroidRadius * 1.25 ? clickX : cx + (Math.random() - 0.5) * 30;
+                const targetY = dist <= asteroidRadius * 1.25 ? clickY : cy + (Math.random() - 0.5) * 30;
+
+                // Spawn dual mining lasers from bottom corners of bridge viewport
+                laserBeams.push({
+                    startX: canvas.width * 0.15,
+                    startY: canvas.height * 0.95,
+                    endX: targetX,
+                    endY: targetY,
+                    life: 1.0,
+                    color: '#00f3ff'
+                });
+                laserBeams.push({
+                    startX: canvas.width * 0.85,
+                    startY: canvas.height * 0.95,
+                    endX: targetX,
+                    endY: targetY,
+                    life: 1.0,
+                    color: '#b026ff'
+                });
+
+                asteroidHitFlash = 1.0;
+
+                // Spawn spark particles
+                for (let i = 0; i < 10; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 3.5 + 1;
+                    particles.push({
+                        x: targetX,
+                        y: targetY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1.0,
+                        color: Math.random() > 0.4 ? '#00f3ff' : '#ffaa00'
+                    });
+                }
+
+                const maxCargo = getMaxCargo();
+                if (state.minerals < maxCargo) {
+                    state.minerals += 1;
+                    floatingTexts.push({
+                        x: targetX,
+                        y: targetY - 10,
+                        text: '+1 MINERAL',
+                        life: 1.0,
+                        color: '#00ff88'
+                    });
+                } else {
+                    floatingTexts.push({
+                        x: targetX,
+                        y: targetY - 10,
+                        text: 'CARGO FULL!',
+                        life: 1.0,
+                        color: '#ff2a55'
+                    });
+                }
+
+                updateUI();
+            }
+
+            canvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                handleMineAction(e.clientX, e.clientY);
+            });
+
+            // ------------------------------------------------------------------
+            // 5. FLEET SHOP & COMMODITY EXCHANGE ACTIONS
+            // ------------------------------------------------------------------
+            document.getElementById('btnBuyShip').addEventListener('click', () => {
+                if (state.isGameOver) return;
+                if (state.credits >= 500) {
+                    state.credits -= 500;
+                    state.starships += 1;
+                    setTickerMessage(`FLEET EXPANSION: COMMISSIONED NEW MINING STARSHIP (TOTAL: ${state.starships}).`);
+                    updateUI();
+                }
+            });
+
+            document.getElementById('btnBuyCrew').addEventListener('click', () => {
+                if (state.isGameOver) return;
+                if (state.credits >= 300) {
+                    state.credits -= 300;
+                    state.crew += 1;
+                    setTickerMessage(`PERSONNEL UPDATE: HIRED ORBITAL CREW SPECIALIST (TOTAL: ${state.crew}).`);
+                    updateUI();
+                }
+            });
+
+            document.getElementById('btnSellMinerals').addEventListener('click', () => {
+                if (state.isGameOver || state.minerals <= 0) return;
+                const revenue = state.minerals * state.mineralPrice;
+                const soldUnits = state.minerals;
+                state.credits += revenue;
+                state.minerals = 0;
+                setTickerMessage(`COMMODITY LIQUIDATION: SOLD ${soldUnits} MINERALS AT $${state.mineralPrice}/UNIT FOR +$${revenue.toLocaleString()}!`);
+                updateUI();
+            });
+
+            // ------------------------------------------------------------------
+            // 6. RIVAL STOCK EXCHANGE (10% BLOCKS)
+            // ------------------------------------------------------------------
+            window.buyStockBlock = function(rivalId) {
+                if (state.isGameOver) return;
+                const rival = state.rivals.find(r => r.id === rivalId);
+                if (!rival || rival.ownedPct >= 100 || rival.price <= 0) return;
+
+                // 10% equity block costs 10x current share price
+                const blockCost = rival.price * 10;
+                if (state.credits >= blockCost) {
+                    state.credits -= blockCost;
+                    rival.ownedPct += 10;
+                    setTickerMessage(`EQUITY ACQUISITION: PURCHASED 10% STAKE IN ${rival.name.toUpperCase()} FOR $${blockCost.toLocaleString()}.`);
+                    updateUI();
+                }
+            };
+
+            window.sellStockBlock = function(rivalId) {
+                if (state.isGameOver) return;
+                const rival = state.rivals.find(r => r.id === rivalId);
+                if (!rival || rival.ownedPct <= 0) return;
+
+                const blockValue = rival.price * 10;
+                state.credits += blockValue;
+                rival.ownedPct -= 10;
+                setTickerMessage(`EQUITY DIVESTMENT: SOLD 10% STAKE IN ${rival.name.toUpperCase()} FOR +$${blockValue.toLocaleString()}.`);
+                updateUI();
+            };
+
+            // ------------------------------------------------------------------
+            // 7. AUTOMATION & VOLATILITY TIMERS
+            // ------------------------------------------------------------------
+            function startSimulationLoops() {
+                stopSimulationLoops();
+
+                // A. AUTOMATION & UPKEEP INTERVAL (Every 3.0 seconds)
+                automationInterval = setInterval(() => {
+                    if (state.isGameOver) return;
+                    autoCountdown = 3.0;
+
+                    const produced = getAutoProduction();
+                    const expenses = getOperationalExpenses();
+                    const maxCargo = getMaxCargo();
+
+                    if (produced > 0) {
+                        state.minerals = Math.min(maxCargo, state.minerals + produced);
+                    }
+
+                    if (expenses > 0) {
+                        state.credits -= expenses;
+                    }
+
+                    checkGameOverConditions();
+                    updateUI();
+                }, 3000);
+
+                // B. MARKET VOLATILITY & CRASH ALGORITHM (Every 4.0 seconds)
+                marketInterval = setInterval(() => {
+                    if (state.isGameOver) return;
+                    marketCountdown = 4.0;
+
+                    // Vary Mineral Price between $5 and $120
+                    const roll = Math.random();
+                    if (roll > 0.85) {
+                        // Commodity Boom
+                        state.mineralPrice = Math.floor(85 + Math.random() * 36); // $85 - $120
+                    } else if (roll < 0.18) {
+                        // Commodity Slump
+                        state.mineralPrice = Math.floor(5 + Math.random() * 14); // $5 - $18
+                    } else {
+                        state.mineralPrice = Math.floor(15 + Math.random() * 65); // $15 - $79
+                    }
+
+                    state.mineralHistory.push(state.mineralPrice);
+                    if (state.mineralHistory.length > 18) state.mineralHistory.shift();
+                    drawMineralSparkline();
+
+                    // Rival Stock Volatility (Simulated Booms & Crashes)
+                    let newsEvent = `MARKET UPDATE: MINERALS TRADING AT $${state.mineralPrice}/UNIT`;
+
+                    state.rivals.forEach(rival => {
+                        const eventRoll = Math.random();
+                        const oldPrice = rival.price;
+
+                        if (rival.crashed) {
+                            // Slow recovery chance from $0 bankruptcy
+                            if (eventRoll > 0.65) {
+                                rival.price = Math.floor(10 + Math.random() * 20);
+                                rival.crashed = false;
+                                newsEvent = `RESTRUCTURING: ${rival.name.toUpperCase()} RE-LISTED AT $${rival.price}!`;
+                            }
+                        } else if (eventRoll < 0.08) {
+                            // CATASTROPHIC CRASH: Investment loses all value!
+                            rival.price = 0;
+                            rival.crashed = true;
+                            newsEvent = `🚨 MARKET CRASH! ${rival.name.toUpperCase()} COLLAPSED TO $0! SHAREHOLDERS WIPED OUT!`;
+                        } else if (eventRoll > 0.88) {
+                            // MASSIVE TECH BOOM
+                            const multiplier = 1.45 + Math.random() * 0.45;
+                            rival.price = Math.min(999, Math.round(rival.price * multiplier));
+                            newsEvent = `🚀 SECTOR BOOM: ${rival.name.toUpperCase()} SURGES TO $${rival.price}/SHARE!`;
+                        } else {
+                            // Standard volatile swing (-28% to +32%)
+                            const swing = (Math.random() * 0.60) - 0.28;
+                            rival.price = Math.max(4, Math.round(rival.price * (1 + swing)));
+                        }
+
+                        rival.lastChange = rival.price - oldPrice;
+                    });
+
+                    setTickerMessage(newsEvent);
+                    updateUI();
+                }, 4000);
+
+                // C. AGGRESSIVE AI HOSTILE BUYOUT RULE (Every 2.5 seconds)
+                buyoutInterval = setInterval(() => {
+                    if (state.isGameOver) return;
+
+                    const netWorth = getNetWorth();
+                    // Trigger AI predators if Credits < 0 OR Net Worth plummets below $150
+                    if (state.credits < 0 || netWorth < 150) {
+                        const buyoutIncrement = Math.floor(Math.random() * 6) + 5; // 5% to 10%
+                        state.playerSharesOwnedByRivals = Math.min(100, state.playerSharesOwnedByRivals + buyoutIncrement);
+
+                        const predator = state.rivals[Math.floor(Math.random() * state.rivals.length)].name;
+                        setTickerMessage(`⚠️ HOSTILE TAKEOVER ALERT: ${predator.toUpperCase()} SEIZED +${buyoutIncrement}% OF YOUR COMPANY EQUITY!`);
+
+                        checkGameOverConditions();
+                        updateUI();
+                    }
+                }, 2500);
+            }
+
+            function stopSimulationLoops() {
+                clearInterval(automationInterval);
+                clearInterval(marketInterval);
+                clearInterval(buyoutInterval);
+            }
+
+            // ------------------------------------------------------------------
+            // 8. GAME OVER & RESTART HANDLERS
+            // ------------------------------------------------------------------
+            function checkGameOverConditions() {
+                if (state.credits < -5000 || state.playerSharesOwnedByRivals >= 100) {
+                    state.isGameOver = true;
+                    stopSimulationLoops();
+
+                    const overlay = document.getElementById('gameOverOverlay');
+                    const reasonEl = document.getElementById('gameOverReason');
+                    const statsEl = document.getElementById('gameOverStats');
+
+                    if (state.playerSharesOwnedByRivals >= 100) {
+                        reasonEl.textContent = 'Rival conglomerates acquired 100% of your corporate shares during your liquidity crisis.';
+                    } else {
+                        reasonEl.textContent = 'Debt exceeded the -$5,000 Galactic Credit threshold. Creditors liquidated all remaining assets.';
+                    }
+
+                    statsEl.textContent = `Final Credits: $${state.credits.toLocaleString()} | Rival Ownership: ${state.playerSharesOwnedByRivals}%`;
+                    overlay.style.display = 'flex';
+                    document.body.classList.remove('critical-danger');
+                }
+            }
+
+            document.getElementById('btnRestartEmpire').addEventListener('click', () => {
+                state = INITIAL_STATE();
+                laserBeams = [];
+                particles = [];
+                floatingTexts = [];
+                autoCountdown = 3.0;
+                marketCountdown = 4.0;
+
+                document.getElementById('gameOverOverlay').style.display = 'none';
+                document.body.classList.remove('critical-danger');
+                setTickerMessage('NEW CORPORATE CHARTER REGISTERED • CREDITS: $1,000 • COMMENCE ASTEROID EXTRACTION.');
+
+                initAsteroidGeometry();
+                drawMineralSparkline();
+                updateUI();
+                startSimulationLoops();
+            });
+
+            // ------------------------------------------------------------------
+            // 9. UI RENDERING & SPARKLINE GRAPH
+            // ------------------------------------------------------------------
+            function drawMineralSparkline() {
+                const w = chartCanvas.width;
+                const h = chartCanvas.height;
+                chartCtx.clearRect(0, 0, w, h);
+
+                const data = state.mineralHistory;
+                if (data.length < 2) return;
+
+                const minVal = 5;
+                const maxVal = 120;
+                const stepX = w / (data.length - 1);
+
+                chartCtx.beginPath();
+                chartCtx.strokeStyle = '#00ff88';
+                chartCtx.lineWidth = 2;
+
+                data.forEach((val, idx) => {
+                    const x = idx * stepX;
+                    const norm = (val - minVal) / (maxVal - minVal);
+                    const y = h - 6 - (norm * (h - 12));
+                    if (idx === 0) chartCtx.moveTo(x, y);
+                    else chartCtx.lineTo(x, y);
+                });
+                chartCtx.stroke();
+
+                // Glow fill underneath
+                chartCtx.lineTo(w, h);
+                chartCtx.lineTo(0, h);
+                chartCtx.closePath();
+                chartCtx.fillStyle = 'rgba(0, 255, 136, 0.12)';
+                chartCtx.fill();
+            }
+
+            function updateUI() {
+                // Left Panel Stats
+                const creditsEl = document.getElementById('uiCredits');
+                creditsEl.textContent = `${state.credits < 0 ? '-' : ''}$${Math.abs(state.credits).toLocaleString()}`;
+                creditsEl.className = `stat-value ${state.credits < 0 ? 'text-red' : 'text-green'}`;
+
+                const expenses = getOperationalExpenses();
+                document.getElementById('uiExpenses').textContent = `-$${expenses.toLocaleString()}`;
+                document.getElementById('uiShips').textContent = state.starships;
+                document.getElementById('uiCrew').textContent = state.crew;
+
+                const maxCargo = getMaxCargo();
+                document.getElementById('uiCargo').textContent = `${state.minerals} / ${maxCargo}`;
+                document.getElementById('uiAutoRate').textContent = `+${getAutoProduction()} Minerals / 3s`;
+                const cargoPct = Math.min(100, (state.minerals / maxCargo) * 100);
+                document.getElementById('uiCargoBar').style.width = `${cargoPct}%`;
+
+                document.getElementById('netWorthLabel').textContent = `Net Worth: $${Math.round(getNetWorth()).toLocaleString()}`;
+
+                // Shop Buttons
+                document.getElementById('btnBuyShip').disabled = state.credits < 500 || state.isGameOver;
+                document.getElementById('btnBuyCrew').disabled = state.credits < 300 || state.isGameOver;
+
+                // Right Panel Commodity Exchange
+                document.getElementById('uiMineralPrice').textContent = `$${state.mineralPrice} / unit`;
+                const cargoValue = state.minerals * state.mineralPrice;
+                document.getElementById('uiCargoValue').textContent = `$${cargoValue.toLocaleString()}`;
+                const btnSell = document.getElementById('btnSellMinerals');
+                btnSell.textContent = `SELL ALL MINERALS ($${cargoValue.toLocaleString()})`;
+                btnSell.disabled = state.minerals <= 0 || state.isGameOver;
+
+                // Rival Stock Market Cards
+                const stockContainer = document.getElementById('stockListContainer');
+                stockContainer.innerHTML = state.rivals.map(rival => {
+                    const blockCost = rival.price * 10;
+                    const canBuy = state.credits >= blockCost && rival.ownedPct < 100 && rival.price > 0 && !state.isGameOver;
+                    const canSell = rival.ownedPct > 0 && rival.price > 0 && !state.isGameOver;
+
+                    let deltaHtml = '';
+                    if (rival.crashed) {
+                        deltaHtml = `<span class="text-red">[CRASHED]</span>`;
+                    } else if (rival.lastChange > 0) {
+                        deltaHtml = `<span class="text-green">▲+$${rival.lastChange}</span>`;
+                    } else if (rival.lastChange < 0) {
+                        deltaHtml = `<span class="text-red">▼-$${Math.abs(rival.lastChange)}</span>`;
+                    }
+
+                    return `
+                        <div class="stock-card">
+                            <div class="stock-row">
+                                <span class="stock-name">${rival.name}</span>
+                                <span class="stat-value" style="font-size: 0.95rem;">
+                                    $${rival.price} <small style="font-size:0.75rem;">${deltaHtml}</small>
+                                </span>
+                            </div>
+                            <div class="stock-row">
+                                <span class="stat-label">Owned: <strong class="text-cyan">${rival.ownedPct}%</strong> (Block: $${blockCost})</span>
+                                <div class="stock-actions">
+                                    <button class="btn btn-sm" onclick="buyStockBlock('${rival.id}')" ${canBuy ? '' : 'disabled'}>Buy 10%</button>
+                                    <button class="btn btn-sm btn-danger" onclick="sellStockBlock('${rival.id}')" ${canSell ? '' : 'disabled'}>Sell 10%</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Hostile Takeover Monitor
+                const riskPct = state.playerSharesOwnedByRivals;
+                const monitorBox = document.getElementById('takeoverMonitorBox');
+                const statusText = document.getElementById('uiTakeoverStatus');
+
+                document.getElementById('uiRivalOwnership').textContent = `${riskPct}%`;
+                document.getElementById('uiRiskBar').style.width = `${riskPct}%`;
+
+                monitorBox.classList.remove('warn', 'critical');
+                document.body.classList.remove('critical-danger');
+
+                if (state.credits < 0 || riskPct >= 50) {
+                    monitorBox.classList.add('critical');
+                    if (state.credits < 0 && !state.isGameOver) {
+                        document.body.classList.add('critical-danger');
+                    }
+                    statusText.textContent = 'CRITICAL: INSOLVENCY DETECTED! RIVALS ACTIVELY BUYING YOUR SHARES!';
+                    statusText.style.color = '#ff2a55';
+                } else if (riskPct > 0) {
+                    monitorBox.classList.add('warn');
+                    statusText.textContent = `WARNING: Rivals hold ${riskPct}% of your company. Maintain positive cashflow!`;
+                    statusText.style.color = '#ffcc00';
+                } else {
+                    statusText.textContent = 'Corporate autonomy secure. Keep Credits above $0.';
+                    statusText.style.color = '#8a90b8';
+                }
+            }
+
+            // ------------------------------------------------------------------
+            // 10. 60FPS ANIMATION & VISUAL RENDER LOOP
+            // ------------------------------------------------------------------
+            function renderLoop(now) {
+                const dt = (now - lastFrameTime) / 1000;
+                lastFrameTime = now;
+
+                if (!state.isGameOver) {
+                    autoCountdown = Math.max(0, autoCountdown - dt);
+                    marketCountdown = Math.max(0, marketCountdown - dt);
+                    document.getElementById('nextTickTimer').textContent = `AUTO-CYCLE: ${autoCountdown.toFixed(1)}s`;
+                    document.getElementById('marketCycleLabel').textContent = `TICK: ${marketCountdown.toFixed(1)}s`;
+                }
+
+                const w = canvas.width;
+                const h = canvas.height;
+                const cx = w / 2;
+                const cy = h / 2;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 1. Draw Deep Space Starfield
+                stars.forEach(s => {
+                    ctx.fillStyle = `rgba(220, 235, 255, ${s.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x * w, s.y * h, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 2. Draw Subtle Orbital Grid Rings
+                ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(cx, cy, w * 0.36, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 3. Draw Orbiting Automated Starships
+                orbitingShipsAngle += dt * 0.6;
+                const visibleShips = Math.min(state.starships, 12);
+                for (let i = 0; i < visibleShips; i++) {
+                    const angle = orbitingShipsAngle + (i * (Math.PI * 2 / visibleShips));
+                    const orbitR = w * 0.36;
+                    const sx = cx + Math.cos(angle) * orbitR;
+                    const sy = cy + Math.sin(angle) * orbitR;
+
+                    ctx.save();
+                    ctx.translate(sx, sy);
+                    ctx.rotate(angle + Math.PI / 2);
+
+                    // Ship triangle hull
+                    ctx.fillStyle = '#00f3ff';
+                    ctx.shadowColor = '#00f3ff';
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -8);
+                    ctx.lineTo(6, 7);
+                    ctx.lineTo(0, 4);
+                    ctx.lineTo(-6, 7);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Auto-mining mini laser pulse from ships
+                    if (Math.sin(now * 0.008 + i) > 0.75) {
+                        ctx.restore();
+                        ctx.strokeStyle = 'rgba(176, 38, 255, 0.45)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy);
+                        ctx.lineTo(cx, cy);
+                        ctx.stroke();
+                        continue;
+                    }
+                    ctx.restore();
+                }
+
+                // 4. Draw Spinning Asteroid
+                asteroidRotation += dt * 0.25;
+                if (asteroidHitFlash > 0) asteroidHitFlash = Math.max(0, asteroidHitFlash - dt * 5);
+
+                const baseRadius = w * 0.24;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(asteroidRotation);
+
+                // Outer Neon Aura
+                ctx.shadowColor = asteroidHitFlash > 0 ? '#00f3ff' : '#b026ff';
+                ctx.shadowBlur = 18 + asteroidHitFlash * 20;
+
+                // Asteroid Polygon Body
+                const grad = ctx.createRadialGradient(-baseRadius * 0.3, -baseRadius * 0.3, baseRadius * 0.1, 0, 0, baseRadius * 1.1);
+                grad.addColorStop(0, asteroidHitFlash > 0 ? '#5c6bc0' : '#3d4166');
+                grad.addColorStop(0.6, '#23253d');
+                grad.addColorStop(1, '#121324');
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = asteroidHitFlash > 0 ? '#00f3ff' : '#7b42f6';
+                ctx.lineWidth = 2.5;
+
+                ctx.beginPath();
+                asteroidVertices.forEach((v, idx) => {
+                    const r = baseRadius * v.variance;
+                    const vx = Math.cos(v.angle) * r;
+                    const vy = Math.sin(v.angle) * r;
+                    if (idx === 0) ctx.moveTo(vx, vy);
+                    else ctx.lineTo(vx, vy);
+                });
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Asteroid Craters & Glowing Crystal Veins
+                ctx.shadowBlur = 0;
+                craters.forEach((c, idx) => {
+                    ctx.fillStyle = 'rgba(10, 11, 22, 0.55)';
+                    ctx.beginPath();
+                    ctx.arc(c.x * baseRadius, c.y * baseRadius, c.r * baseRadius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Glowing mineral crystal accent
+                    ctx.fillStyle = idx % 2 === 0 ? 'rgba(0, 243, 255, 0.65)' : 'rgba(176, 38, 255, 0.65)';
+                    ctx.beginPath();
+                    ctx.arc(c.x * baseRadius, c.y * baseRadius, c.r * baseRadius * 0.35, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+
+                // 5. Draw Active Laser Beams
+                for (let i = laserBeams.length - 1; i >= 0; i--) {
+                    const beam = laserBeams[i];
+                    ctx.save();
+                    ctx.strokeStyle = beam.color;
+                    ctx.globalAlpha = beam.life;
+                    ctx.lineWidth = 4 * beam.life;
+                    ctx.shadowColor = beam.color;
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath();
+                    ctx.moveTo(beam.startX, beam.startY);
+                    ctx.lineTo(beam.endX, beam.endY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    beam.life -= dt * 4.5;
+                    if (beam.life <= 0) laserBeams.splice(i, 1);
+                }
+
+                // 6. Draw Sparks / Particles
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.life;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= dt * 2.5;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+                ctx.globalAlpha = 1;
+
+                // 7. Draw Floating "+1 MINERAL" Popups
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ctx.save();
+                    ctx.font = 'bold 14px "Courier New", monospace';
+                    ctx.fillStyle = ft.color;
+                    ctx.globalAlpha = ft.life;
+                    ctx.textAlign = 'center';
+                    ctx.shadowColor = '#000';
+                    ctx.shadowBlur = 4;
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                    ctx.restore();
+
+                    ft.y -= dt * 48;
+                    ft.life -= dt * 1.4;
+                    if (ft.life <= 0) floatingTexts.splice(i, 1);
+                }
+
+                animFrameId = requestAnimationFrame(renderLoop);
+            }
+
+            // ------------------------------------------------------------------
+            // 11. BOOTSTRAP ENGINE ON LOAD
+            // ------------------------------------------------------------------
+            window.addEventListener('load', () => {
+                initAsteroidGeometry();
+                resizeCanvases();
+                updateUI();
+                startSimulationLoops();
+                animFrameId = requestAnimationFrame(renderLoop);
+            });
+        })();
+    </script>
+</body>
+</html>
